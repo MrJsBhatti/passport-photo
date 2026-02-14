@@ -2,11 +2,11 @@
 <html>
 <head>
   <title>AI Passport Photo Generator</title>
-  <script defer src="https://cdn.jsdelivr.net/npm/face-api.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
   <style>
-    body { text-align:center; font-family: Arial; }
+    body { text-align:center; font-family: Arial; background:#f2f2f2; }
     canvas { border:1px solid black; margin-top:20px; }
-    button { padding:10px 20px; margin-top:20px; }
+    button { padding:10px 20px; margin-top:20px; cursor:pointer; }
   </style>
 </head>
 <body>
@@ -24,14 +24,15 @@ const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 
 async function loadModels() {
-  await faceapi.nets.tinyFaceDetector.loadFromUri(
-    'https://justadudewhohacks.github.io/face-api.js/models'
-  );
+  const MODEL_URL = 'https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/weights';
+  await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+  console.log("Models loaded");
 }
 
 loadModels();
 
 upload.addEventListener('change', async () => {
+
   const file = upload.files[0];
   const img = await faceapi.bufferToImage(file);
 
@@ -64,6 +65,7 @@ upload.addEventListener('change', async () => {
     400,
     500
   );
+
 });
 
 function downloadImage() {
