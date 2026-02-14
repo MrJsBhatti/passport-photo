@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Passport Photo Generator</title>
+  <script defer src="https://cdn.jsdelivr.net/npm/face-api.js"></script>
+  <style>
+    body { text-align:center; font-family: Arial; }
+    canvas { border:1px solid black; margin-top:20px; }
+    button { padding:10px 20px; margin-top:20px; }
+  </style>
+</head>
+<body>
+
+<h2>AI Passport Photo Generator</h2>
+
+<input type="file" id="upload" accept="image/*"><br>
+<canvas id="canvas"></canvas><br>
+<button onclick="downloadImage()">Download Passport Photo</button>
+
+<script>
+
+const upload = document.getElementById('upload');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+async function loadModels() {
+  await faceapi.nets.tinyFaceDetector.loadFromUri(
+    'https://justadudewhohacks.github.io/face-api.js/models'
+  );
+}
+
+loadModels();
+
+upload.addEventListener('change', async () => {
+  const file = upload.files[0];
+  const img = await faceapi.bufferToImage(file);
+
+  const detection = await faceapi.detectSingleFace(
+    img,
+    new faceapi.TinyFaceDetectorOptions()
+  );
+
+  if (!detection) {
+    alert("No face detected!");
+    return;
+  }
+
+  const box = detection.box;
+
+  canvas.width = 600;
+  canvas.height = 600;
+
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, 600, 600);
+
+  ctx.drawImage(
+    img,
+    box.x,
+    box.y,
+    box.width,
+    box.height,
+    100,
+    50,
+    400,
+    500
+  );
+});
+
+function downloadImage() {
+  const link = document.createElement('a');
+  link.download = 'passport_photo.png';
+  link.href = canvas.toDataURL();
+  link.click();
+}
+
+</script>
+
+</body>
+</html>
